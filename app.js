@@ -120,7 +120,7 @@ function home(flash){
 }
 function downloads(){
  return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">The UK questions deck includes both smaller sets. High-yield revision covers 100 cases per paper, with a key point for each answer. Anki keeps its own review schedule.</p>'+
- [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=42')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
+ [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=43')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
 }
 // Store answers against the source indices so existing bookmarks and sessions still work.
 const setId=i=>Q[i].theme?Q[i].paper+'|'+(Q[i].theme==='Ecology of dental plaque'?'Explain a caries-related ecological observation':Q[i].theme):String(i);
@@ -284,4 +284,4 @@ function navigatorPage(){
 }
 
 
-function handbookNote(q){return q.oxford?'<div class="oxford-note"><strong>Handbook reading</strong>'+q.oxford.split("\n").map(v=>'<p>'+esc(v)+'</p>').join("")+'</div>':""}
+function handbookNote(q){if(q.review==="external")return '<div class="oxford-note"><strong>Further reading</strong><p>No direct handbook match. Check this answer against a current subject reference.</p></div>';return q.oxford?'<div class="oxford-note"><strong>Handbook reading</strong>'+q.oxford.split("\n").map(v=>'<p>'+esc(v)+'</p>').join("")+'</div>':""}

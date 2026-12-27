@@ -53,7 +53,7 @@ function size(){
  return count==='All'?list.length:Math.min(list.length,Number(count))
 }
 function bookMatch(d,i,c){
- return c.book==='All sources'||c.book==='Handbook additions'&&!!d.book||c.book==='Earlier additions'&&i>=1271&&i<2231||c.book===d.book+' Book'
+ return c.book==='Oxford pages'?!!d.oxford:c.book==='All sources'||c.book==='Handbook additions'&&!!d.book||c.book==='Earlier additions'&&i>=1271&&i<2231||c.book===d.book+' Book'
 }
 function readingLabel(item){return item.reading?'<p class="note reading">Revision topic · '+esc(item.reading)+'</p>':''}
 function filter(){
@@ -65,11 +65,11 @@ function filter(){
   if(flash){
    const d=S.due[i]||0;
    if(!({'New and due':d<=now,'All cards':true,New:!d,Due:d&&d<=now,Bookmarked:S.fav[i]}[c.status]))return false;
-   return (item.front+' '+item.back+' '+item.topic+' '+item.code).toLowerCase().includes(find)
+   return (item.front+' '+(item.oxford||'')+' '+item.back+' '+item.topic+' '+item.code).toLowerCase().includes(find)
   }
   if(c.priority&&!item.focus||c.added&&!item.challenge||c.format!=='All formats'&&kind(item)!==c.format)return false;
   if(!({'All questions':true,Unanswered:!S.result[i],Mistakes:S.result[i]<0,Bookmarked:S.star[i],Correct:S.result[i]===1}[c.status]))return false;
-  return (item.qid+' '+item.stem+' '+item.topic+' '+item.options.join(' ')).toLowerCase().includes(find)
+  return (item.qid+' '+(item.oxford||'')+' '+item.stem+' '+item.topic+' '+item.options.join(' ')).toLowerCase().includes(find)
  });
  const count=size();
  if(!flash&&$('#recall-control'))$('#recall-control').style.display=c.mode==='Timed exam'?'none':'';
@@ -87,7 +87,7 @@ function home(flash){
  let html=intro;
  if(!flash&&r&&!r.done)html+='<div class="spread resume"><div><strong>Continue '+(r.timed?'timed exam':'studying')+'</strong><div class="sub">'+r.choice.filter(x=>x>=0).length+' of '+r.ids.length+' answered'+(r.timed?' · Timer running':'')+'</div></div>'+button('Resume','quiz','primary')+'</div>';
  const data=flash?F:Q;
- const editions=['All sources'];
+ const editions=['All sources'];if(members.some(i=>data[i].oxford))editions.push('Oxford pages');
  const added=members.filter(i=>data[i].book);
  if(added.length)editions.push('Handbook additions',...['Pink Book','Blue Book'].filter(b=>added.some(i=>b===data[i].book+' Book')));
  if(!flash&&members.some(i=>i>=1271&&i<2231))editions.push('Earlier additions');
@@ -120,7 +120,7 @@ function home(flash){
 }
 function downloads(){
  return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">The UK questions deck includes both smaller sets. High-yield revision covers 100 cases per paper, with a key point for each answer. Anki keeps its own review schedule.</p>'+
- [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=41')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
+ [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=42')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
 }
 // Store answers against the source indices so existing bookmarks and sessions still work.
 const setId=i=>Q[i].theme?Q[i].paper+'|'+(Q[i].theme==='Ecology of dental plaque'?'Explain a caries-related ecological observation':Q[i].theme):String(i);
@@ -211,7 +211,7 @@ function comparison(q,r){
   const inSet=q.contrast.includes(peer);
   const pending=!r.done&&r.ids.some((id,p)=>peer===id&&r.choice[p]<0);
   body+='<p class="tagline">'+(selected!=null?'When your choice fits':inSet?'Different findings':'Related practice')+' · '+esc(alt.qid)+'</p>'+caseText(alt)
-    +'<details class="worked"><summary>'+(pending?'Reveal answer to a question still in this session':'Reveal the comparison answer')+'</summary><b>'+esc(alt.options[alt.correct])+'</b><p>'+esc(alt.why)+'</p><div class="source">'+link(alt.ref,alt.label)+'</div></details>'
+    +'<details class="worked"><summary>'+(pending?'Reveal answer to a question still in this session':'Reveal the comparison answer')+'</summary><b>'+esc(alt.options[alt.correct])+'</b><p>'+esc(alt.why)+'</p>'+handbookNote(alt)+'<div class="source">'+link(alt.ref,alt.label)+'</div></details>'
  }
  return '<details class="fold contrast"><summary>When would the answer change?</summary><div class="compare">'+body+'</div></details>'
 }
@@ -229,11 +229,11 @@ function feedback(q,r,picked,order){
   h+='<div class="detail"><b>'+letters(k)+'. '+esc(q.options[k])+'</b>'+(picked===k?'<span class="choice-tag">Your choice</span>':'')+'<p>'+esc(q.wrong[k])+'</p>';
   if(change)h+='<p class="switch"><strong>What would change</strong> · '+esc(change)+'</p>';
   else if(alt){
-   h+='<details class="worked"><summary>When this option fits</summary>'+caseText(alt)+'<p class="switch"><b>'+esc(alt.options[alt.correct])+'</b> · '+esc(alt.why)+'</p><div class="source">'+link(alt.ref,alt.label)+'</div></details>'
+   h+='<details class="worked"><summary>When this option fits</summary>'+caseText(alt)+'<p class="switch"><b>'+esc(alt.options[alt.correct])+'</b> · '+esc(alt.why)+'</p>'+handbookNote(alt)+'<div class="source">'+link(alt.ref,alt.label)+'</div></details>'
   }
   h+='</div>'
  }
- return h+'</details>'+comparison(q,r)+'<div class="source">'+link(q.ref,q.label)+'</div>'+readingLabel(q)+(q.paper==='X'?'<p class="note warn">Supplementary non-UK material. Verify the source key before relying on it.</p>':'')+'</section>'
+ return h+'</details>'+comparison(q,r)+handbookNote(q)+'<div class="source">'+link(q.ref,q.label)+'</div>'+readingLabel(q)+(q.paper==='X'?'<p class="note warn">Supplementary non-UK material. Verify the source key before relying on it.</p>':'')+'</section>'
 }
 
 
@@ -283,3 +283,5 @@ function navigatorPage(){
  page('practice',h+'</div>'+button(r.done?'Results':'Finish session','finish','primary')+'</section>')
 }
 
+
+function handbookNote(q){return q.oxford?'<div class="oxford-note"><strong>Handbook reading</strong>'+q.oxford.split("\n").map(v=>'<p>'+esc(v)+'</p>').join("")+'</div>':""}

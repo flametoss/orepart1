@@ -6,6 +6,8 @@ To run the web version locally, serve this folder over HTTP or HTTPS. No build o
 
 ## Study
 
+- Select Oxford pages under Reading list to see questions with specific study references. Clinical Dentistry uses the sixth edition. Applied Dental Sciences page numbers refer to the 676-page file. Integrated Dental Biosciences uses the second edition. The printed page comes first. Textbook chapters offer background. Use current UK clinical guidance when recommendations have changed. No textbook file is included.
+
 - Select High-yield revision under All sources to practise 100 cases per paper. Each selected case has a teaching point after submission. Priorities reflect the syllabus, public sample themes and clinical decisions. Exam frequency is unknown. Clear the filter before starting a full paper.
 
 - Select one paper, Timed exam and 200 questions for three hours of practice. The Both papers option mixes topics for revision.
@@ -24,6 +26,6 @@ The first 3,531 question positions and the 2,288 study card positions retain the
 
 ## Scope
 
-Papers A and B have 3,264 independent revision questions. The separately labelled 267 supplementary drills are excluded from the UK practice deck. The project is independent of the GDC. Version 4.1 includes a subject-by-subject AI review and revisions to clinical explanations, study prompts, linked comparisons and references. Clinical accuracy and difficulty have not been independently validated.
+Papers A and B have 3,264 independent revision questions. The separately labelled 267 supplementary drills are excluded from the UK practice deck. The project is independent of the GDC. Version 4.2 includes a subject-by-subject AI review and revisions to clinical explanations, study prompts, linked comparisons and references. Clinical accuracy and difficulty have not been independently validated.
 
 The supplementary material adapts the MedMCQA training dataset by Pal, Umapathi and Sankarasubbu (2022), Open Life Science AI. It has been filtered, deduplicated, retagged, rewritten and annotated. Source IDs and original keys are retained. Verify non-UK content carefully. See LICENSE.txt and https://huggingface.co/datasets/openlifescienceai/medmcqa.

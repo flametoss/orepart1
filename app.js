@@ -38,7 +38,7 @@ function clock(t){return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>St
 const hero=(eyebrow,title,items)=>'<section class="hero"><img src="anatomy.svg" alt=""><div class="kicker">'+eyebrow+'</div><h1>'+title+'</h1><div class="metrics">'+items.map(x=>'<span>'+x+'</span>').join('')+'</div></section>';
 const bar=(current,total)=>'<div class="bar"><div style="width:'+current*100/total+'%"></div></div>';
 const stat=(name,count,style)=>'<div class="stat spread"><span><i class="'+style+'"></i>'+name+'</span><b>'+n(count)+'</b></div>';
-const settings={practice:{group:'Both',topic:'All topics',book:'All sources',chapter:'All chapters',format:'All formats',status:'All questions',mode:'Study',size:'20',search:'',added:false,recall:false},
+const settings={practice:{group:'Both',topic:'All topics',book:'All sources',chapter:'All chapters',format:'All formats',status:'All questions',mode:'Study',size:'20',search:'',added:false,priority:false,recall:false},
  cards:{group:'All cards',topic:'All topics',book:'All sources',chapter:'All chapters',status:'New and due',size:'20',search:''}};
 function select(id,name,values){
  const pick=settings[view][id];
@@ -67,7 +67,7 @@ function filter(){
    if(!({'New and due':d<=now,'All cards':true,New:!d,Due:d&&d<=now,Bookmarked:S.fav[i]}[c.status]))return false;
    return (item.front+' '+item.back+' '+item.topic+' '+item.code).toLowerCase().includes(find)
   }
-  if(c.added&&!item.challenge||c.format!=='All formats'&&kind(item)!==c.format)return false;
+  if(c.priority&&!item.focus||c.added&&!item.challenge||c.format!=='All formats'&&kind(item)!==c.format)return false;
   if(!({'All questions':true,Unanswered:!S.result[i],Mistakes:S.result[i]<0,Bookmarked:S.star[i],Correct:S.result[i]===1}[c.status]))return false;
   return (item.qid+' '+item.stem+' '+item.topic+' '+item.options.join(' ')).toLowerCase().includes(find)
  });
@@ -105,6 +105,7 @@ function home(flash){
  (flash?'':select('mode','Mode',['Study','Timed exam'])+select('format','Format',['All formats','SBA','EMQ']))+
  select('size',flash?'Cards':'Questions',['10','20','50','100',...(flash?[]:['200']),'All'])+
  '<label class="search">Search<input type="search" data-field="search" placeholder="'+(flash?'Keyword or GDC code':'Keyword or P1 number')+'" value="'+esc(c.search)+'"></label></div>';
+ if(!flash&&!extra&&c.book==='All sources'&&c.chapter==='All chapters')html+='<label class="check high"><input data-field="priority" type="checkbox" '+(c.priority?'checked':'')+'>High-yield revision ('+n(members.filter(i=>data[i].focus).length)+')</label>';
  if(!flash&&!extra&&c.book==='All sources'&&c.chapter==='All chapters')html+='<label class="check"><input data-field="added" type="checkbox" '+(c.added?'checked':'')+'>Only new challenge questions ('+n(members.filter(i=>data[i].challenge).length)+')</label>';
  if(!flash)html+='<label class="check" id="recall-control" '+(c.mode==='Timed exam'?'style="display:none"':'')+'><input data-field="recall" type="checkbox" '+(c.recall?'checked':'')+'>Recall first · hide answer options until requested</label>';
  html+='<div class="actions spread"><strong id="matches" class="good" aria-live="polite"></strong><button id="start" class="primary begin" data-do="start"></button></div><p class="note" id="hint"></p></section>';
@@ -118,11 +119,11 @@ function home(flash){
  page(view,html);filter()
 }
 function downloads(){
- return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">The UK questions deck includes the 100 new challenges. Choose New challenges for just those questions. Anki keeps its own review schedule.</p>'+
- [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=4')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
+ return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">The UK questions deck includes both smaller sets. High-yield revision covers 100 cases per paper, with a key point for each answer. Anki keeps its own review schedule.</p>'+
+ [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=41')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
 }
 // Store answers against the source indices so existing bookmarks and sessions still work.
-const setId=i=>Q[i].theme?Q[i].paper+'|'+Q[i].theme:String(i);
+const setId=i=>Q[i].theme?Q[i].paper+'|'+(Q[i].theme==='Ecology of dental plaque'?'Explain a caries-related ecological observation':Q[i].theme):String(i);
 function begin(ids,timed){
  const order={};
  for(const i of ids)order[setId(i)]??=shuffle(Q[i].options.map((_,k)=>k));
@@ -219,6 +220,7 @@ function feedback(q,r,picked,order){
  const reason=(j,title,cls)=>'<div class="explain '+cls+'"><b>'+title+' · '+letters(j)+'. '+esc(q.options[j])+'</b><p>'+esc(j===q.correct?q.why:q.wrong[j])+'</p></div>';
  let h='<section id="why" aria-label="Answer review" style="scroll-margin-top:16px">';
  h+=reason(q.correct,picked===q.correct?'Correct':picked<0?'Skipped · answer':picked===q.options.length?'Revealed':'Correct answer','right');
+ if(q.focus)h+='<div class="yield-point"><strong>High-yield point</strong><p>'+esc(q.focus)+'</p></div>';
  if(picked!==q.correct&&picked>=0&&picked<q.options.length)h+=reason(picked,'Your choice','wrong');
  h+='<details class="fold"><summary>Explain all incorrect options <span class="count">'+(order.length-1)+'</span></summary>';
  for(const k of order){

@@ -33,7 +33,7 @@ function resources(about){
  let h=hero('Study library',about?'About this bank':'Resources',about?['Independent revision','UK dental ORE']:['Part 1 guidance','Practice sets','Study groups']);
  h+='<div class="stack library">';
  if(about){
-  h+='<section class="box stack"><h2>Part 1 practice</h2><p>There are 3,264 UK questions, including 100 new challenges. Paper A covers applied science and human disease. Paper B covers clinical dentistry and professional practice. Search for a question number such as P1-3432 to return to a case.</p><p>A single best answer (SBA) question has five options. Extended matching questions (EMQs) group cases under a shared theme and option list. The order changes between sessions. Each option may be correct once, several times or never.</p><h2>Study and assessment</h2><p>Try Recall first to form an answer before seeing the options. After answering, expand the explanations for every alternative. Where a choice fits another case, you can see the findings that support it. Comparison cases are unscored. In timed mode, feedback appears after submission. Select one paper and 200 questions for a three-hour practice session.</p><p>These are independent, AI-assisted revision materials. Public papers informed the format. Unofficial study lists suggested topics only. The questions and explanations are not official exam material. Check current clinical guidance using the references. There has been no independent clinical review or calibration against exam scores.</p><p>Book filters reflect handbook topic outlines. Anki study cards retain the original outcomes, standards and applied revision prompts.</p><h2>Progress and privacy</h2><p>This app stores responses, bookmarks, the current quiz and local card review dates in this browser. Clearing site data removes progress. Progress does not sync with the portable app, another device or Anki. The standalone file works offline. External references require internet access. Use the same browser and location to retain access to your saved progress.</p><h2>Extra drills</h2><p>The supplementary questions are from MedMCQA, an Indian dataset. Keys can include errors or dated material. These questions are excluded from the UK practice deck. Pal, Umapathi and Sankarasubbu (2022), MedMCQA, Open Life Science AI. Training subset filtered, deduplicated, retagged and rewritten as supplementary prompts. AI-written explanations were added. The original IDs and answer keys are retained.</p><p>'+link('https://huggingface.co/datasets/openlifescienceai/medmcqa','MedMCQA dataset')+' · <a href="LICENSE.txt">Apache License 2.0</a></p></section>'
+  h+='<section class="box stack"><h2>Part 1 practice</h2><p>There are 3,264 UK questions, including 100 new challenges. Paper A covers applied science and human disease. Paper B covers clinical dentistry and professional practice. Search for a question number such as P1-3432 to return to a case.</p><p>A single best answer (SBA) question has five options. Extended matching questions (EMQs) group cases under a shared theme and option list. The order changes between sessions. Each option may be correct once, several times or never.</p><h2>Study and assessment</h2><p>Try Recall first to form an answer before seeing the options. After answering, expand the explanations for every alternative. Where a choice fits another case, you can see the findings that support it. Comparison cases are unscored. In timed mode, feedback appears after submission. Select one paper and 200 questions for a three-hour practice session.</p><p>These are independent, AI-assisted revision materials. Public papers informed the format. Unofficial study lists suggested topics only. The questions and explanations are not official exam material. Check current clinical guidance using the references. There has been no independent clinical review or calibration against exam scores.</p><p>High-yield revision offers 100 questions per paper. The selection emphasises decision points in the Part 1 syllabus and sample papers. It does not predict exam frequency. A high-yield point appears after each answer in Study mode and after submission in Timed mode.</p><p>Version 4.1 includes an AI-assisted review of questions, feedback and study cards. Book filters reflect handbook topic outlines. See Resources for the two Oxford handbooks, additional textbooks and current UK guidance. Some links provide publisher information only.</p><h2>Progress and privacy</h2><p>This app stores responses, bookmarks, the current quiz and local card review dates in this browser. Clearing site data removes progress. Progress does not sync with the portable app, another device or Anki. The standalone file works offline. External references require internet access. Use the same browser and location to retain access to your saved progress.</p><h2>Extra drills</h2><p>The supplementary questions are from MedMCQA, an Indian dataset. Keys can include errors or dated material. These questions are excluded from the UK practice deck. Pal, Umapathi and Sankarasubbu (2022), MedMCQA, Open Life Science AI. Training subset filtered, deduplicated, retagged and rewritten as supplementary prompts. AI-written explanations were added. The original IDs and answer keys are retained.</p><p>'+link('https://huggingface.co/datasets/openlifescienceai/medmcqa','MedMCQA dataset')+' · <a href="LICENSE.txt">Apache License 2.0</a></p></section>'
  }else{
   h+='<section class="box"><p>Use the official specification to plan revision and check clinical answers against current UK guidance. Third-party sets are linked separately. Avoid purported leaks and requests for personal documents or login details.</p></section>';
   for(const section of R){
@@ -48,8 +48,12 @@ function resources(about){
 app.addEventListener('input',e=>{
  const f=e.target.dataset.field;if(!f)return;
  settings[view][f]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+ if((f==='priority'||f==='added')&&settings[view][f]){
+  const other=f==='added'?'priority':'added';settings[view][other]=false;
+  const control=app.querySelector('[data-field="'+other+'"]');if(control)control.checked=false
+ }
  if(f==='book'||f==='chapter'){
-  const c=settings[view];c.topic='All topics';c.added=false;
+  const c=settings[view];c.topic='All topics';c.added=false;c.priority=false;
   if(f==='book')c.chapter='All chapters';
   const scroll=window.scrollY;home(view==='cards');window.scrollTo(0,scroll);
   const field=app.querySelector('[data-field="'+f+'"]');if(field)field.focus({preventScroll:true});return
@@ -60,7 +64,7 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
  const action=b.dataset.do,arg=b.dataset.arg,r=S.run;
  switch(action){
-  case 'group':Object.assign(settings[view],{group:arg,topic:'All topics',added:false,book:'All sources',chapter:'All chapters',format:'All formats'});home(view==='cards');break;
+  case 'group':Object.assign(settings[view],{group:arg,topic:'All topics',added:false,priority:false,book:'All sources',chapter:'All chapters',format:'All formats'});home(view==='cards');break;
   case 'start':start();break;
   case 'open-options':if(r&&covered(r)){r.opened[r.pos]=true;save();quiz(true);$('.answers button')?.focus({preventScroll:true})}break;
   case 'star':{const i=r.ids[r.pos];S.star[i]=!S.star[i];save();quiz(true);break}
@@ -93,7 +97,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',route);
 async function load(){
  try{
-  if(window.ORE_DATA){[Q,F,R]=window.ORE_DATA}else [Q,F,R]=await Promise.all(['questions','cards','resources'].map(async file=>{const r=await fetch(file+'.json?v=4');if(!r.ok)throw Error(file);return r.json()}));
+  if(window.ORE_DATA){[Q,F,R]=window.ORE_DATA}else [Q,F,R]=await Promise.all(['questions','cards','resources'].map(async file=>{const r=await fetch(file+'.json?v=41');if(!r.ok)throw Error(file);return r.json()}));
   try{const previous=JSON.parse(localStorage.getItem(storeKey));if(previous)Object.assign(S,previous)}catch{privateMode()}
   loaded=true;route();tick();setInterval(tick,1000)
  }catch(err){

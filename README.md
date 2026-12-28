@@ -8,11 +8,15 @@ To run the web version locally, serve this folder over HTTP or HTTPS. No build o
 
 [Open Updated](https://flametoss.github.io/orepart1/#updated) for 1,660 Paper A and 1,804 Paper B cases. Both editions have independent sessions, answers and bookmarks. Search by either ID, for example U-0635 or P1-0635. The 267 supplementary drills are excluded from UK papers. The Updated mock mix is a study choice and does not represent a published GDC ratio.
 
+## Source review in 4.9.1
+
+The 36 questions in both editions and 85 study cards previously marked for source access have new reading links. See the answer review for the source and relevant section. This is independent revision material. Recheck clinical decisions against current UK guidance.
+
 ## Study
 
 - Key concepts explains the terms, mechanisms and calculations behind each question. It appears in answer review and stays hidden during timed exams until submission.
 
-- Version 4.9 has one study deck. Each card contains one blank. The revised deck mixes all subjects, with extra coverage of cranial nerves, skull openings, cytokines, haemostasis and oral diagnosis. Press Space to reveal the answer. Open its sources for an explanation. Search by keyword or card ID.
+- Version 4.9.1 has one study deck. Each card contains one blank. The revised deck mixes all subjects, with extra coverage of cranial nerves, skull openings, cytokines, haemostasis and oral diagnosis. Press Space to reveal the answer. Open its sources for an explanation. Search by keyword or card ID.
 
 - In version 4.5, choose Reviewed in 4.5 under Reading list to practise the 1,756 questions with direct Oxford support that received additional checks. Reviewed in 4.4 selects the remaining 1,975. Choose Edited in 4.5 for 363 revised cases, options and explanations, including linked corrections. Paper and topic filters still apply. The review covered the answer and alternatives for each case. Identical explanations within matching sets were assessed together. Some sources were available as extracts. References support the reasoning and may not establish every detail. The Public Service Ombudsman is listed with its former name. Scoring positions are unchanged.
 

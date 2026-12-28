@@ -139,13 +139,13 @@ function home(flash){
  if(!flash&&r?.done)html+='<div class="actions">'+button('See last result','results','secondary')+'</div>';
  html+='</section>';
  if(flash)html+=downloads();
- else html+='<section class="box helper"><h2>Revise with Anki</h2><p>Practise recall here or download the cards and UK questions for your Anki app.</p>'+button('Open study cards','cards')+'<a class="btn secondary" download="ORE - '+(updatedMode?'Updated':'UK')+' questions.apkg" href="'+(updatedMode?(window.deckURLs?.updated||'updated.apkg?v=49'):(window.deckURLs?.practice||'practice.apkg?v=49'))+'">Export '+(updatedMode?'Updated':'UK')+' questions</a>'+'</section>';
+ else html+='<section class="box helper"><h2>Revise with Anki</h2><p>Practise recall here or download the cards and UK questions for your Anki app.</p>'+button('Open study cards','cards')+'<a class="btn secondary" download="ORE - '+(updatedMode?'Updated':'UK')+' questions.apkg" href="'+(updatedMode?(window.deckURLs?.updated||'updated.apkg?v=491'):(window.deckURLs?.practice||'practice.apkg?v=491'))+'">Export '+(updatedMode?'Updated':'UK')+' questions</a>'+'</section>';
  html+='</aside></div>';
  page(view,html);filter()
 }
 function downloads(){
  return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">One mixed deck with a short answer behind each blank. Anki schedules reviews independently.</p>'+
- [['study','ORE Part 1',F.length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=49')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
+ [['study','ORE Part 1',F.length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=491')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
 }
 // Store answers against the source indices so existing bookmarks and sessions still work.
 const setId=i=>Q[i].theme?Q[i].paper+'|'+(Q[i].theme==='Ecology of dental plaque'?'Explain a caries-related ecological observation':Q[i].theme):String(i);

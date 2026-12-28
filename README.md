@@ -6,7 +6,9 @@ To run the web version locally, serve this folder over HTTP or HTTPS. No build o
 
 ## Study
 
-- Version 4.7 has one study deck. Each card contains one blank. The revised deck mixes all subjects, with extra coverage of cranial nerves, skull openings, cytokines, haemostasis and oral diagnosis. Press Space to reveal the answer. Open its sources for an explanation. Search by keyword or card ID.
+- Key concepts explains the terms, mechanisms and calculations behind each question. It appears in answer review and stays hidden during timed exams until submission.
+
+- Version 4.8 has one study deck. Each card contains one blank. The revised deck mixes all subjects, with extra coverage of cranial nerves, skull openings, cytokines, haemostasis and oral diagnosis. Press Space to reveal the answer. Open its sources for an explanation. Search by keyword or card ID.
 
 - In version 4.5, choose Reviewed in 4.5 under Reading list to practise the 1,756 questions with direct Oxford support that received additional checks. Reviewed in 4.4 selects the remaining 1,975. Choose Edited in 4.5 for 363 revised cases, options and explanations, including linked corrections. Paper and topic filters still apply. The review covered the answer and alternatives for each case. Identical explanations within matching sets were assessed together. Some sources were available as extracts. References support the reasoning and may not establish every detail. The Public Service Ombudsman is listed with its former name. Scoring positions are unchanged.
 

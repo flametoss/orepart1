@@ -116,13 +116,13 @@ function home(flash){
  if(!flash&&r?.done)html+='<div class="actions">'+button('See last result','results','secondary')+'</div>';
  html+='</section>';
  if(flash)html+=downloads();
- else html+='<section class="box helper"><h2>Revise with Anki</h2><p>Practise recall here or download the cards and UK questions for your Anki app.</p>'+button('Open study cards','cards')+'<a class="btn secondary" download="ORE - UK questions.apkg" href="'+(window.deckURLs?.practice||'practice.apkg?v=47')+'">Export UK questions</a>'+'</section>';
+ else html+='<section class="box helper"><h2>Revise with Anki</h2><p>Practise recall here or download the cards and UK questions for your Anki app.</p>'+button('Open study cards','cards')+'<a class="btn secondary" download="ORE - UK questions.apkg" href="'+(window.deckURLs?.practice||'practice.apkg?v=48')+'">Export UK questions</a>'+'</section>';
  html+='</aside></div>';
  page(view,html);filter()
 }
 function downloads(){
  return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">One mixed deck with a short answer behind each blank. Anki schedules reviews independently.</p>'+
- [['study','ORE Part 1',F.length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=47')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
+ [['study','ORE Part 1',F.length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=48')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
 }
 // Store answers against the source indices so existing bookmarks and sessions still work.
 const setId=i=>Q[i].theme?Q[i].paper+'|'+(Q[i].theme==='Ecology of dental plaque'?'Explain a caries-related ecological observation':Q[i].theme):String(i);
@@ -217,6 +217,11 @@ function comparison(q,r){
  }
  return '<details class="fold contrast"><summary>When would the answer change?</summary><div class="compare">'+body+'</div></details>'
 }
+function keyConcepts(q){
+ const items=q.concepts.map(([title,body])=>'<div><dt>'+esc(title)+'</dt><dd>'+esc(body)+'</dd></div>').join('');
+ const applied=q.evidence!==q.why?'<div class="application"><dt>In this case</dt><dd>'+esc(q.evidence)+'</dd></div>':'';
+ return '<details class="fold concepts" open><summary>Key concepts</summary><dl>'+items+applied+'</dl></details>'
+}
 function feedback(q,r,picked,order){
  const letters=k=>key(order.indexOf(k));
  const reason=(j,title,cls)=>'<div class="explain '+cls+'"><b>'+title+' · '+letters(j)+'. '+esc(q.options[j])+'</b><p>'+esc(j===q.correct?q.why:q.wrong[j])+'</p></div>';
@@ -224,6 +229,7 @@ function feedback(q,r,picked,order){
  h+=reason(q.correct,picked===q.correct?'Correct':picked<0?'Skipped · answer':picked===q.options.length?'Revealed':'Correct answer','right');
  if(q.focus)h+='<div class="yield-point"><strong>High-yield point</strong><p>'+esc(q.focus)+'</p></div>';
  if(picked!==q.correct&&picked>=0&&picked<q.options.length)h+=reason(picked,'Your choice','wrong');
+ h+=keyConcepts(q);
  h+='<details class="fold"><summary>Explain all incorrect options <span class="count">'+(order.length-1)+'</span></summary>';
  for(const k of order){
   if(k===q.correct)continue;
@@ -235,7 +241,7 @@ function feedback(q,r,picked,order){
   }
   h+='</div>'
  }
- return h+'</details>'+comparison(q,r)+handbookNote(q)+'<div class="source">'+link(q.ref,q.label)+'</div>'+readingLabel(q)+(q.paper==='X'?'<p class="note warn">Supplementary non-UK material. Verify the source key before relying on it.</p>':'')+'</section>'
+ return h+'</details>'+comparison(q,r)+handbookNote(q,true)+'<div class="source">'+link(q.ref,q.label)+'</div>'+readingLabel(q)+(q.paper==='X'?'<p class="note warn">Supplementary non-UK material. Verify the source key before relying on it.</p>':'')+'</section>'
 }
 
 
@@ -286,10 +292,10 @@ function navigatorPage(){
 }
 
 
-function handbookNote(q){
+function handbookNote(q,inConcepts=false){
  let h=q.oxford?'<div class="oxford-note"><strong>Handbook reading</strong>'+q.oxford.split("\n").map(v=>'<p>'+esc(v)+'</p>').join("")+'</div>':'';
  if(q.evidence){
-  h+='<div class="oxford-note"><strong>Review note · '+(q.review==='external'?'Subject references':'Subject evidence')+'</strong><p>'+esc(q.evidence)+'</p></div>';
+  if(!inConcepts)h+='<div class="oxford-note"><strong>Review note · '+(q.review==='external'?'Subject references':'Subject evidence')+'</strong><p>'+esc(q.evidence)+'</p></div>';
   if(q.refURLs?.length)h+='<details class="fold"><summary>Additional references ('+q.refURLs.length+')</summary>'+q.refURLs.map((v,j)=>'<p class="source">'+link(v,q.refTitles[j])+'</p>').join('')+'</details>';
  }
  return h;

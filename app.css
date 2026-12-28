@@ -162,3 +162,9 @@ details.concepts>summary:focus-visible{outline:3px solid #116e80;outline-offset:
 .concepts dd{margin:0}
 .concepts .application dt{color:#006956}
 @media(max-width:650px){.concepts dl>div{display:block}.concepts dt{margin:0 0 3px}}
+
+.edition{background:#ecf7f5;border-left:3px solid #087568;border-radius:4px;margin:-4px 0 18px;padding:12px 16px;color:#23554f;font-size:15px;line-height:1.5}
+@media(max-width:1060px){.local{display:none}.rail{justify-content:space-between}nav{flex:initial}}
+@media(max-width:780px){nav{gap:4px}nav a{padding:0 7px}}
+@media(max-width:680px){nav{display:grid;width:100%;grid-template-columns:repeat(4,1fr);gap:2px}nav a{font-size:clamp(12px,3.5vw,15px);padding:0 2px;min-width:0}.edition{font-size:14px}}
+@media(max-width:330px){nav{grid-template-columns:1fr 1fr}}

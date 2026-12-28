@@ -1,20 +1,24 @@
 # ORE Part 1
 
-[Study online](https://flametoss.github.io/orepart1/) for the UK dental Overseas Registration Exam. Choose from 1,773 Paper A questions and 1,691 Paper B questions, including 200 new challenges. The app also includes 2,650 study cards.
+[Study online](https://flametoss.github.io/orepart1/) for the UK dental Overseas Registration Exam. Practice contains 1,773 Paper A questions and 1,691 Paper B questions, including 200 new challenges. The app also includes 2,650 study cards.
 
 To run the web version locally, serve this folder over HTTP or HTTPS. No build or external libraries are needed.
+
+## Updated
+
+[Open Updated](https://flametoss.github.io/orepart1/#updated) for 1,660 Paper A and 1,804 Paper B cases. Both editions have independent sessions, answers and bookmarks. Search by either ID, for example U-0635 or P1-0635. The 267 supplementary drills are excluded from UK papers. The Updated mock mix is a study choice and does not represent a published GDC ratio.
 
 ## Study
 
 - Key concepts explains the terms, mechanisms and calculations behind each question. It appears in answer review and stays hidden during timed exams until submission.
 
-- Version 4.8 has one study deck. Each card contains one blank. The revised deck mixes all subjects, with extra coverage of cranial nerves, skull openings, cytokines, haemostasis and oral diagnosis. Press Space to reveal the answer. Open its sources for an explanation. Search by keyword or card ID.
+- Version 4.9 has one study deck. Each card contains one blank. The revised deck mixes all subjects, with extra coverage of cranial nerves, skull openings, cytokines, haemostasis and oral diagnosis. Press Space to reveal the answer. Open its sources for an explanation. Search by keyword or card ID.
 
 - In version 4.5, choose Reviewed in 4.5 under Reading list to practise the 1,756 questions with direct Oxford support that received additional checks. Reviewed in 4.4 selects the remaining 1,975. Choose Edited in 4.5 for 363 revised cases, options and explanations, including linked corrections. Paper and topic filters still apply. The review covered the answer and alternatives for each case. Identical explanations within matching sets were assessed together. Some sources were available as extracts. References support the reasoning and may not establish every detail. The Public Service Ombudsman is listed with its former name. Scoring positions are unchanged.
 
 - Select Oxford pages under Reading list to see questions with specific study references. Clinical Dentistry uses the sixth edition. Applied Dental Sciences page numbers refer to the 676-page file. Integrated Dental Biosciences uses the second edition. The printed page comes first. Textbook chapters offer background. Use current UK clinical guidance when recommendations have changed. No textbook file is included.
 
-- Select High-yield revision under All sources to practise 100 cases per paper. Each selected case has a teaching point after submission. Priorities reflect the syllabus, public sample themes and clinical decisions. Exam frequency is unknown. Clear the filter before starting a full paper.
+- Select High-yield revision under All sources to practise 200 cases across both papers. Each selected case has a teaching point after submission. Priorities reflect the syllabus, public sample themes and clinical decisions. Exam frequency is unknown. Clear the filter before starting a full paper.
 
 - Select one paper, Timed exam and 200 questions for three hours of practice. The Both papers option mixes topics for revision.
 - Select Only new challenge questions to study the 200 new cases. For an example, search for P1-3532. Recall first hides the choices until requested.

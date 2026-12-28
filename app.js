@@ -6,21 +6,42 @@ const button=(name,id,cls='',args='',disabled=false)=>'<button type="button" cla
 const link=(url,txt)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(txt)+'</a>';
 const storeKey='ore.part1.2026.v2';
 let Q=[],F=[],R=[],S={result:{},star:{},due:{},days:{},fav:{},run:null},loaded=false,view='',list=[],queue=[],at=0,shown=false;
+let original=[],updatedBank=null,updatedMode=false,originalState=S;
+const updateKey='ore.part1.updated.49';
+const updatedState={result:{},star:{},run:null};
+function activate(next){
+ if(next===updatedMode)return;
+ updatedMode=next; Q=next?updatedBank:original;
+ S=next?updatedState:originalState;
+ settings.practice=next?updatedSettings:originalSettings;
+}
 function privateMode(){
  $('#alert').textContent='Storage unavailable. Progress will last until this tab closes.';
  $('.local').textContent='Temporary session';
 }
-function save(){try{localStorage.setItem(storeKey,JSON.stringify(S))}catch{privateMode()}}
+function save(){try{localStorage.setItem(updatedMode?updateKey:storeKey,JSON.stringify(S))}catch{privateMode()}}
 const setText=(selector,text)=>{let target=$(selector);if(target)target.textContent=text};
 function page(active,html,keep=false){
+ if(updatedMode&&active==='practice')active='updated';
  document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+active);if(a.hash==='#'+active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  app.innerHTML=html;
  if(!keep){app.focus({preventScroll:true});window.scrollTo(0,0)}
 }
-function visit(where){if(location.hash==='#'+where)route();else location.hash=where}
+function visit(where){
+ if(updatedMode&&['practice','quiz','navigator','results'].includes(where))where=where==='practice'?'updated':'updated/'+where;
+ if(location.hash==='#'+where)route();else location.hash=where}
 function route(){
  if(!loaded)return;
- view=location.hash.slice(1)||'practice';
+ const path=location.hash.slice(1)||'practice';
+ const useUpdated=/^updated(?:\/(?:quiz|results|navigator))?$/.test(path);
+ if(useUpdated&&!updatedBank){
+  view='loading';
+  page('updated','<section class="box">Loading Updated…</section>');
+  loadUpdated();return
+ }
+ activate(useUpdated);
+ view=useUpdated?(path.split('/')[1]||'practice'):path;
+ if(S.run?.timed&&!S.run.done&&timeLeft()===0){finish(true);if(['quiz','navigator'].includes(view))return}
  if(!S.run&&['quiz','results','navigator'].includes(view))view='practice';
  if(view==='results'&&!S.run.done)view='quiz';
  if(view==='review'&&(!queue.length||at>=queue.length))view='cards';
@@ -40,6 +61,7 @@ const bar=(current,total)=>'<div class="bar"><div style="width:'+current*100/tot
 const stat=(name,count,style)=>'<div class="stat spread"><span><i class="'+style+'"></i>'+name+'</span><b>'+n(count)+'</b></div>';
 const settings={practice:{group:'Both',topic:'All topics',book:'All sources',chapter:'All chapters',format:'All formats',status:'All questions',mode:'Study',size:'20',search:'',added:false,priority:false,recall:false},
  cards:{group:'All cards',topic:'All topics',book:'All sources',chapter:'All chapters',status:'New and due',size:'20',search:''}};
+const originalSettings=settings.practice,updatedSettings={...settings.practice};
 function select(id,name,values){
  const pick=settings[view][id];
  return '<label>'+name+'<select data-field="'+id+'">'+values.map(s=>'<option '+(pick===s?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
@@ -69,7 +91,7 @@ function filter(){
   }
   if(c.priority&&!item.focus||c.added&&!item.challenge||c.format!=='All formats'&&kind(item)!==c.format)return false;
   if(!({'All questions':true,Unanswered:!S.result[i],Mistakes:S.result[i]<0,Bookmarked:S.star[i],Correct:S.result[i]===1}[c.status]))return false;
-  return (item.qid+' '+(item.oxford||'')+' '+item.stem+' '+item.topic+' '+item.options.join(' ')).toLowerCase().includes(find)
+  return (item.qid+' '+(updatedMode?item.qid.replace('U-','P1-')+' ':'')+(item.oxford||'')+' '+item.stem+' '+item.topic+' '+item.options.join(' ')).toLowerCase().includes(find)
  });
  const count=size();
  if(!flash&&$('#recall-control'))$('#recall-control').style.display=c.mode==='Timed exam'?'none':'';
@@ -84,8 +106,9 @@ function home(flash){
  const groups=flash?[]:['Both','Paper A','Paper B','Extra drills'];
  const info=flash?{}:
  {Both:'Mixed UK practice across both papers.', 'Paper A':'Applied dental science and human disease.', 'Paper B':'Clinical dentistry, ethics, law, safety and communication.', 'Extra drills':'Supplementary MedMCQA questions from India. Keys can be dated or incorrect. Check current UK guidance.'};
- const intro=flash?hero('Active recall','Anki study cards',[n(F.length)+' cards','One deck','Single blanks']):hero('UK dentistry · ORE Part 1','Question bank',[n(bank(false,'Both').length)+' UK questions',n(F.length)+' study cards']);
+ const intro=flash?hero('Active recall','Anki study cards',[n(F.length)+' cards','One deck','Single blanks']):hero('UK dentistry · ORE Part 1',updatedMode?'Updated':'Question bank',[n(bank(false,'Both').length)+' UK questions',updatedMode?'Separate progress':n(F.length)+' study cards']);
  let html=intro;
+ if(updatedMode)html+='<p class="edition">Rewritten cases with more single best answer questions. Your Practice scores, bookmarks and unfinished session stay separate.</p>';
  if(!flash&&r&&!r.done)html+='<div class="spread resume"><div><strong>Continue '+(r.timed?'timed exam':'studying')+'</strong><div class="sub">'+r.choice.filter(x=>x>=0).length+' of '+r.ids.length+' answered'+(r.timed?' · Timer running':'')+'</div></div>'+button('Resume','quiz','primary')+'</div>';
  const data=flash?F:Q;
  const editions=['All sources'];if(members.some(i=>data[i].edited46))editions.push('Edited in 4.6');if(members.some(i=>data[i].oxford))editions.push('Oxford pages');if(members.some(i=>data[i].direct45))editions.push('Reviewed in 4.5');if(members.some(i=>data[i].edited45))editions.push('Edited in 4.5');if(members.some(i=>data[i].qid&&data[i].evidence&&!data[i].direct45))editions.push('Reviewed in 4.4');if(members.some(i=>data[i].edited44))editions.push('Edited in 4.4');
@@ -96,7 +119,7 @@ function home(flash){
  const chapters=[...new Set(pool.map(i=>data[i].reading).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
  const topics=[...new Set(pool.filter(i=>c.chapter==='All chapters'||data[i].reading===c.chapter).map(i=>data[i].topic))].sort();
  const seen=members.filter(i=>flash?S.due[i]:S.result[i]).length;
- const right=members.filter(i=>S.result[i]===1).length,due=members.filter(i=>S.due[i]&&S.due[i]<=now).length;
+ const right=members.filter(i=>S.result[i]===1).length,due=flash?members.filter(i=>S.due[i]&&S.due[i]<=now).length:0;
  const pc=Math.round(100*seen/(members.length||1));
  if(flash)html+='<div class="layout"><section class="box"><h2>Review your cards</h2><p class="note">Recall the missing word or phrase. Reveal the answer, then choose when to see that card again.</p>';
  else html+='<div class="layout"><section class="box"><h2>'+(flash?'Choose a deck':'Build a session')+'</h2><div class="strip">'+groups.map(g=>button((g==='Both'?'Both papers':g)+'<small>'+n(bank(flash,g).length)+'</small>','group',c.group===g?'chosen':'',g)).join('')+'</div><p class="note '+(extra?'warn':'')+'">'+info[c.group]+'</p>';
@@ -106,7 +129,7 @@ function home(flash){
  select('status','Review',flash?['New and due','All cards','New','Due','Bookmarked']:['All questions','Unanswered','Mistakes','Bookmarked','Correct'])+
  (flash?'':select('mode','Mode',['Study','Timed exam'])+select('format','Format',['All formats','SBA','EMQ']))+
  select('size',flash?'Cards':'Questions',['10','20','50','100',...(flash?[]:['200']),'All'])+
- '<label class="search">Search<input type="search" data-field="search" placeholder="'+(flash?'Keyword, card ID or GDC code':'Keyword or P1 number')+'" value="'+esc(c.search)+'"></label></div>';
+ '<label class="search">Search<input type="search" data-field="search" placeholder="'+(flash?'Keyword, card ID or GDC code':updatedMode?'Keyword, U or P1 number':'Keyword or P1 number')+'" value="'+esc(c.search)+'"></label></div>';
  if(!flash&&!extra&&c.book==='All sources'&&c.chapter==='All chapters')html+='<label class="check high"><input data-field="priority" type="checkbox" '+(c.priority?'checked':'')+'>High-yield revision ('+n(members.filter(i=>data[i].focus).length)+')</label>';
  if(!flash&&!extra&&c.book==='All sources'&&c.chapter==='All chapters')html+='<label class="check"><input data-field="added" type="checkbox" '+(c.added?'checked':'')+'>Only new challenge questions ('+n(members.filter(i=>data[i].challenge).length)+')</label>';
  if(!flash)html+='<label class="check" id="recall-control" '+(c.mode==='Timed exam'?'style="display:none"':'')+'><input data-field="recall" type="checkbox" '+(c.recall?'checked':'')+'>Recall first · hide answer options until requested</label>';
@@ -116,13 +139,13 @@ function home(flash){
  if(!flash&&r?.done)html+='<div class="actions">'+button('See last result','results','secondary')+'</div>';
  html+='</section>';
  if(flash)html+=downloads();
- else html+='<section class="box helper"><h2>Revise with Anki</h2><p>Practise recall here or download the cards and UK questions for your Anki app.</p>'+button('Open study cards','cards')+'<a class="btn secondary" download="ORE - UK questions.apkg" href="'+(window.deckURLs?.practice||'practice.apkg?v=48')+'">Export UK questions</a>'+'</section>';
+ else html+='<section class="box helper"><h2>Revise with Anki</h2><p>Practise recall here or download the cards and UK questions for your Anki app.</p>'+button('Open study cards','cards')+'<a class="btn secondary" download="ORE - '+(updatedMode?'Updated':'UK')+' questions.apkg" href="'+(updatedMode?(window.deckURLs?.updated||'updated.apkg?v=49'):(window.deckURLs?.practice||'practice.apkg?v=49'))+'">Export '+(updatedMode?'Updated':'UK')+' questions</a>'+'</section>';
  html+='</aside></div>';
  page(view,html);filter()
 }
 function downloads(){
  return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">One mixed deck with a short answer behind each blank. Anki schedules reviews independently.</p>'+
- [['study','ORE Part 1',F.length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=48')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
+ [['study','ORE Part 1',F.length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=49')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
 }
 // Store answers against the source indices so existing bookmarks and sessions still work.
 const setId=i=>Q[i].theme?Q[i].paper+'|'+(Q[i].theme==='Ecology of dental plaque'?'Explain a caries-related ecological observation':Q[i].theme):String(i);
@@ -144,7 +167,7 @@ function practiceSet(pool,limit){
   sets.get(g).push(i)
  }
  // Draw several cases from a shared option list. Retain the pool's overall format mix.
- const target=Math.min(sba.length,Math.round(limit*sba.length/pool.length));
+ const target=updatedMode?Math.max(limit-(pool.length-sba.length),Math.min(sba.length,Math.round(limit*.6))):Math.min(sba.length,Math.round(limit*sba.length/pool.length));
  const blocks=sba.slice(0,target);
  let left=limit-target;
  if(left>0){
@@ -252,7 +275,7 @@ function quiz(keep=false){
  let h='<div class="stack narrow"><div class="spread"><b>Question '+(r.pos+1)+' of '+r.ids.length+'</b><b class="good">'+(r.done?'Review':r.timed?'<span id="timer">'+clock(timeLeft())+'</span>':count+' answered')+'</b></div>'+bar(count,r.ids.length);
  h+='<div class="spread"><div class="row">'+button(S.star[i]?'★ Saved':'☆ Save','star',S.star[i]?'gold':'')+button('Navigator','navigator')+'</div>'+button(r.done?'Results':'Finish','finish')+'</div>';
  const order=ordered(r,i),hide=covered(r);
- h+='<article class="box"><div class="spread heading"><span class="kicker">'+paper(q)+' · '+kind(q)+(r.timed&&!show?'':' · '+esc(q.topic))+'</span><span class="item-id">'+esc(q.qid)+'</span></div>';
+ h+='<article class="box"><div class="spread heading"><span class="kicker">'+paper(q)+' · '+kind(q)+(r.timed&&!show?'':' · '+esc(q.topic))+'</span><span class="item-id">'+(updatedMode?'Updated · ':'')+esc(q.qid)+'</span></div>';
  if(q.theme){
   const ids=r.ids.filter(id=>setId(id)===setId(i));
   h+='<div class="shared"><strong>'+esc(q.theme)+'</strong><p>'+(ids.length>1?'Case '+(ids.indexOf(i)+1)+' of '+ids.length+' · ':'')+'Select one answer. Each option may be used once, more than once or not at all.</p></div>'

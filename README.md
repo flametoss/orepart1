@@ -1,12 +1,12 @@
 # ORE Part 1
 
-[Study online](https://flametoss.github.io/orepart1/) for the UK dental Overseas Registration Exam. Choose from 1,773 Paper A questions and 1,691 Paper B questions, including 200 new challenges. The app also includes 2,288 study cards.
+[Study online](https://flametoss.github.io/orepart1/) for the UK dental Overseas Registration Exam. Choose from 1,773 Paper A questions and 1,691 Paper B questions, including 200 new challenges. The app also includes 2,650 study cards.
 
 To run the web version locally, serve this folder over HTTP or HTTPS. No build or external libraries are needed.
 
 ## Study
 
-- In version 4.6 all 2,288 study cards have individual review notes and references. Choose Edited in 4.6 under Reading list in the study deck to practise the 335 revised cards. Search by ID, for example C-2076. The Oxford page links cover 776 main answers and provide background for another 869 cards. The remaining 643 rely on subject references. This was an AI-assisted review without independent clinical sign-off.
+- Version 4.7 has one study deck. Each card contains one blank. The revised deck mixes all subjects, with extra coverage of cranial nerves, skull openings, cytokines, haemostasis and oral diagnosis. Press Space to reveal the answer. Open its sources for an explanation. Search by keyword or card ID.
 
 - In version 4.5, choose Reviewed in 4.5 under Reading list to practise the 1,756 questions with direct Oxford support that received additional checks. Reviewed in 4.4 selects the remaining 1,975. Choose Edited in 4.5 for 363 revised cases, options and explanations, including linked corrections. Paper and topic filters still apply. The review covered the answer and alternatives for each case. Identical explanations within matching sets were assessed together. Some sources were available as extracts. References support the reasoning and may not establish every detail. The Public Service Ombudsman is listed with its former name. Scoring positions are unchanged.
 
@@ -18,15 +18,15 @@ To run the web version locally, serve this folder over HTTP or HTTPS. No build o
 - Select Only new challenge questions to study the 200 new cases. For an example, search for P1-3532. Recall first hides the choices until requested.
 - Use A to N for answers where available. Left and right arrows move between questions.
 - Study mode explains the correct answer immediately. Expand Explain all incorrect options to review every alternative. When this option fits opens an example where that choice is correct. When would the answer change offers a comparison or a different application. Some unsafe or implausible options have no appropriate use.
-- The Anki cards page includes downloads for study prompts, the full UK question bank and subsets with the 200 new challenges and 200 high-yield cases. The full deck already includes both subsets. The original UK question note identifiers are preserved. Keep a backup of any personal edits before importing a revised deck.
+- For Anki, use the single Study cards download. Back up personal edits before importing. Anki schedules reviews independently.
 
 ## Decks and references
 
-Download [high-yield revision](priority.apkg), [study cards](study.apkg), [UK questions](practice.apkg) or [new challenges only](latest.apkg). The Resources section includes Oxford’s two handbooks, Scully’s Medical Problems in Dentistry, Master Dentistry, specialist texts and UK professional guidance. Textbook links may show a catalogue entry or require library access. The handbook filters follow topic outlines for the Pink Book and Blue Book. Use the references on each answer and the [Part 1 guidance](https://orepart1.org.uk/guidance/) when planning your revision.
+Download the [single study deck](study.apkg). Open Practice for multiple-choice revision. The Resources section includes Oxford’s two handbooks, Scully’s Medical Problems in Dentistry, Master Dentistry, specialist texts and UK professional guidance. Textbook links may show a catalogue entry or require library access. The handbook filters follow topic outlines for the Pink Book and Blue Book. Use the references on each answer and the [Part 1 guidance](https://orepart1.org.uk/guidance/) when planning your revision.
 
 ## Storage
 
-The first 3,531 question positions and the 2,288 study card positions retain the original order. Progress is local to the browser and location. A separately opened file does not import progress from a hosted site, Anki or the Windows executable. Clearing browser data may remove progress. The external references require internet access.
+The 3,731 question positions and the original 2,288 study card positions retain the original order. Progress is local to the browser and location. A separately opened file does not import progress from a hosted site, Anki or the Windows executable. Clearing browser data may remove progress. The external references require internet access.
 
 ## Scope
 

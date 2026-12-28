@@ -79,11 +79,12 @@ function filter(){
  setText('#hint',flash?'Due cards come first. Ratings set your next review on this device.':c.mode==='Timed exam'?'54 seconds per question. The timer continues if you leave. Explanations appear after submission.':'After you answer, expand the incorrect options or try a comparison case. For a full paper, select Paper A or B, Timed exam and 200 questions.')
 }
 function home(flash){
+ if(flash) Object.assign(settings.cards,{group:'All cards',book:'All sources',chapter:'All chapters',topic:'All topics'});
  const c=settings[view],extra=c.group==='Extra drills',members=bank(flash,c.group),now=Date.now(),r=S.run;
- const groups=flash?['All cards','Outcomes','Standards','Applied']:['Both','Paper A','Paper B','Extra drills'];
- const info=flash?{'All cards':'Each answer includes a review note and sources. Choose Edited in 4.6 under Reading list to revisit changed cards.',Outcomes:'One prompt per Preparing for Practice outcome mapped to Part 1.',Standards:'Scenarios for all nine principles in Standards for the Dental Team.',Applied:'Clinical recall linked to a reference and the related GDC outcome.'}:
+ const groups=flash?[]:['Both','Paper A','Paper B','Extra drills'];
+ const info=flash?{}:
  {Both:'Mixed UK practice across both papers.', 'Paper A':'Applied dental science and human disease.', 'Paper B':'Clinical dentistry, ethics, law, safety and communication.', 'Extra drills':'Supplementary MedMCQA questions from India. Keys can be dated or incorrect. Check current UK guidance.'};
- const intro=flash?hero('Active recall','Anki study cards',[n(F.length)+' cards','128 outcomes','9 principles']):hero('UK dentistry · ORE Part 1','Question bank',[n(bank(false,'Both').length)+' UK questions',n(F.length)+' study cards']);
+ const intro=flash?hero('Active recall','Anki study cards',[n(F.length)+' cards','One deck','Single blanks']):hero('UK dentistry · ORE Part 1','Question bank',[n(bank(false,'Both').length)+' UK questions',n(F.length)+' study cards']);
  let html=intro;
  if(!flash&&r&&!r.done)html+='<div class="spread resume"><div><strong>Continue '+(r.timed?'timed exam':'studying')+'</strong><div class="sub">'+r.choice.filter(x=>x>=0).length+' of '+r.ids.length+' answered'+(r.timed?' · Timer running':'')+'</div></div>'+button('Resume','quiz','primary')+'</div>';
  const data=flash?F:Q;
@@ -97,10 +98,11 @@ function home(flash){
  const seen=members.filter(i=>flash?S.due[i]:S.result[i]).length;
  const right=members.filter(i=>S.result[i]===1).length,due=members.filter(i=>S.due[i]&&S.due[i]<=now).length;
  const pc=Math.round(100*seen/(members.length||1));
- html+='<div class="layout"><section class="box"><h2>'+(flash?'Choose a deck':'Build a session')+'</h2><div class="strip">'+groups.map(g=>button((g==='Both'?'Both papers':g)+'<small>'+n(bank(flash,g).length)+'</small>','group',c.group===g?'chosen':'',g)).join('')+'</div><p class="note '+(extra?'warn':'')+'">'+info[c.group]+'</p>';
- if(editions.length>1)html+='<div class="bookgrid">'+select('book','Reading list',editions)+(chapters.length?select('chapter','Handbook chapter',['All chapters',...chapters]):'')+'</div>';
+ if(flash)html+='<div class="layout"><section class="box"><h2>Review your cards</h2><p class="note">Recall the missing word or phrase. Reveal the answer, then choose when to see that card again.</p>';
+ else html+='<div class="layout"><section class="box"><h2>'+(flash?'Choose a deck':'Build a session')+'</h2><div class="strip">'+groups.map(g=>button((g==='Both'?'Both papers':g)+'<small>'+n(bank(flash,g).length)+'</small>','group',c.group===g?'chosen':'',g)).join('')+'</div><p class="note '+(extra?'warn':'')+'">'+info[c.group]+'</p>';
+ if(!flash&&editions.length>1)html+='<div class="bookgrid">'+select('book','Reading list',editions)+(chapters.length?select('chapter','Handbook chapter',['All chapters',...chapters]):'')+'</div>';
  if(c.chapter!=='All chapters')html+='<p class="note reading">'+esc(c.chapter)+'</p>';
- html+='<div class="grid">'+select('topic','Topic',['All topics',...topics])+
+ html+='<div class="grid">'+(flash?'':select('topic','Topic',['All topics',...topics]))+
  select('status','Review',flash?['New and due','All cards','New','Due','Bookmarked']:['All questions','Unanswered','Mistakes','Bookmarked','Correct'])+
  (flash?'':select('mode','Mode',['Study','Timed exam'])+select('format','Format',['All formats','SBA','EMQ']))+
  select('size',flash?'Cards':'Questions',['10','20','50','100',...(flash?[]:['200']),'All'])+
@@ -114,13 +116,13 @@ function home(flash){
  if(!flash&&r?.done)html+='<div class="actions">'+button('See last result','results','secondary')+'</div>';
  html+='</section>';
  if(flash)html+=downloads();
- else html+='<section class="box helper"><h2>Revise with Anki</h2><p>Practise recall here or download the cards and UK questions for your Anki app.</p>'+button('Open study cards','cards')+'</section>';
+ else html+='<section class="box helper"><h2>Revise with Anki</h2><p>Practise recall here or download the cards and UK questions for your Anki app.</p>'+button('Open study cards','cards')+'<a class="btn secondary" download="ORE - UK questions.apkg" href="'+(window.deckURLs?.practice||'practice.apkg?v=47')+'">Export UK questions</a>'+'</section>';
  html+='</aside></div>';
  page(view,html);filter()
 }
 function downloads(){
- return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">The UK questions deck includes both smaller sets. High-yield revision covers 100 cases per paper, with a key point for each answer. Anki keeps its own review schedule.</p>'+
- [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=46')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
+ return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">One mixed deck with a short answer behind each blank. Anki schedules reviews independently.</p>'+
+ [['study','ORE Part 1',F.length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=47')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
 }
 // Store answers against the source indices so existing bookmarks and sessions still work.
 const setId=i=>Q[i].theme?Q[i].paper+'|'+(Q[i].theme==='Ecology of dental plaque'?'Explain a caries-related ecological observation':Q[i].theme):String(i);

@@ -6,7 +6,7 @@ To run the web version locally, serve this folder over HTTP or HTTPS. No build o
 
 ## Study
 
-- In version 4.4 choose Reviewed sources to practise the questions checked against subject references. These include 875 questions without a direct Oxford match and 1,100 with partial support. Choose Edited in 4.4 to practise revised material, including corrections to shared options. Explanations have review notes and links after submission. Several questions in an extended matching set may share sources or alternative explanations. References address the main reasoning. Some journal sources were checked using indexed extracts. No answer positions changed.
+- In version 4.5, choose Reviewed in 4.5 under Reading list to practise the 1,756 questions with direct Oxford support that received additional checks. Reviewed in 4.4 selects the remaining 1,975. Choose Edited in 4.5 for 363 revised cases, options and explanations, including linked corrections. Paper and topic filters still apply. The review covered the answer and alternatives for each case. Identical explanations within matching sets were assessed together. Some sources were available as extracts. References support the reasoning and may not establish every detail. The Public Service Ombudsman is listed with its former name. Scoring positions are unchanged.
 
 - Select Oxford pages under Reading list to see questions with specific study references. Clinical Dentistry uses the sixth edition. Applied Dental Sciences page numbers refer to the 676-page file. Integrated Dental Biosciences uses the second edition. The printed page comes first. Textbook chapters offer background. Use current UK clinical guidance when recommendations have changed. No textbook file is included.
 

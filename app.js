@@ -53,7 +53,7 @@ function size(){
  return count==='All'?list.length:Math.min(list.length,Number(count))
 }
 function bookMatch(d,i,c){
- return c.book==='Reviewed in 4.5'?!!d.direct45:c.book==='Edited in 4.5'?!!d.edited45:c.book==='Reviewed in 4.4'?!!d.evidence&&!d.direct45:c.book==='Edited in 4.4'?!!d.edited44:c.book==='Oxford pages'?!!d.oxford:c.book==='All sources'||c.book==='Handbook additions'&&!!d.book||c.book==='Earlier additions'&&i>=1271&&i<2231||c.book===d.book+' Book'
+ return c.book==='Edited in 4.6'?!!d.edited46:c.book==='Reviewed in 4.5'?!!d.direct45:c.book==='Edited in 4.5'?!!d.edited45:c.book==='Reviewed in 4.4'?!!d.evidence&&!d.direct45:c.book==='Edited in 4.4'?!!d.edited44:c.book==='Oxford pages'?!!d.oxford:c.book==='All sources'||c.book==='Handbook additions'&&!!d.book||c.book==='Earlier additions'&&i>=1271&&i<2231||c.book===d.book+' Book'
 }
 function readingLabel(item){return item.reading?'<p class="note reading">Revision topic · '+esc(item.reading)+'</p>':''}
 function filter(){
@@ -65,7 +65,7 @@ function filter(){
   if(flash){
    const d=S.due[i]||0;
    if(!({'New and due':d<=now,'All cards':true,New:!d,Due:d&&d<=now,Bookmarked:S.fav[i]}[c.status]))return false;
-   return (item.front+' '+(item.oxford||'')+' '+item.back+' '+item.topic+' '+item.code).toLowerCase().includes(find)
+   return (item.cid+' '+item.front+' '+(item.oxford||'')+' '+item.back+' '+item.topic+' '+item.code).toLowerCase().includes(find)
   }
   if(c.priority&&!item.focus||c.added&&!item.challenge||c.format!=='All formats'&&kind(item)!==c.format)return false;
   if(!({'All questions':true,Unanswered:!S.result[i],Mistakes:S.result[i]<0,Bookmarked:S.star[i],Correct:S.result[i]===1}[c.status]))return false;
@@ -81,13 +81,13 @@ function filter(){
 function home(flash){
  const c=settings[view],extra=c.group==='Extra drills',members=bank(flash,c.group),now=Date.now(),r=S.run;
  const groups=flash?['All cards','Outcomes','Standards','Applied']:['Both','Paper A','Paper B','Extra drills'];
- const info=flash?{'All cards':'Original recall prompts linked to GDC outcomes, standards and clinical sources.',Outcomes:'One prompt per Preparing for Practice outcome mapped to Part 1.',Standards:'Scenarios for all nine principles in Standards for the Dental Team.',Applied:'Clinical recall linked to a reference and the related GDC outcome.'}:
+ const info=flash?{'All cards':'Each answer includes a review note and sources. Choose Edited in 4.6 under Reading list to revisit changed cards.',Outcomes:'One prompt per Preparing for Practice outcome mapped to Part 1.',Standards:'Scenarios for all nine principles in Standards for the Dental Team.',Applied:'Clinical recall linked to a reference and the related GDC outcome.'}:
  {Both:'Mixed UK practice across both papers.', 'Paper A':'Applied dental science and human disease.', 'Paper B':'Clinical dentistry, ethics, law, safety and communication.', 'Extra drills':'Supplementary MedMCQA questions from India. Keys can be dated or incorrect. Check current UK guidance.'};
  const intro=flash?hero('Active recall','Anki study cards',[n(F.length)+' cards','128 outcomes','9 principles']):hero('UK dentistry · ORE Part 1','Question bank',[n(bank(false,'Both').length)+' UK questions',n(F.length)+' study cards']);
  let html=intro;
  if(!flash&&r&&!r.done)html+='<div class="spread resume"><div><strong>Continue '+(r.timed?'timed exam':'studying')+'</strong><div class="sub">'+r.choice.filter(x=>x>=0).length+' of '+r.ids.length+' answered'+(r.timed?' · Timer running':'')+'</div></div>'+button('Resume','quiz','primary')+'</div>';
  const data=flash?F:Q;
- const editions=['All sources'];if(members.some(i=>data[i].oxford))editions.push('Oxford pages');if(members.some(i=>data[i].direct45))editions.push('Reviewed in 4.5');if(members.some(i=>data[i].edited45))editions.push('Edited in 4.5');if(members.some(i=>data[i].evidence&&!data[i].direct45))editions.push('Reviewed in 4.4');if(members.some(i=>data[i].edited44))editions.push('Edited in 4.4');
+ const editions=['All sources'];if(members.some(i=>data[i].edited46))editions.push('Edited in 4.6');if(members.some(i=>data[i].oxford))editions.push('Oxford pages');if(members.some(i=>data[i].direct45))editions.push('Reviewed in 4.5');if(members.some(i=>data[i].edited45))editions.push('Edited in 4.5');if(members.some(i=>data[i].qid&&data[i].evidence&&!data[i].direct45))editions.push('Reviewed in 4.4');if(members.some(i=>data[i].edited44))editions.push('Edited in 4.4');
  const added=members.filter(i=>data[i].book);
  if(added.length)editions.push('Handbook additions',...['Pink Book','Blue Book'].filter(b=>added.some(i=>b===data[i].book+' Book')));
  if(!flash&&members.some(i=>i>=1271&&i<2231))editions.push('Earlier additions');
@@ -104,7 +104,7 @@ function home(flash){
  select('status','Review',flash?['New and due','All cards','New','Due','Bookmarked']:['All questions','Unanswered','Mistakes','Bookmarked','Correct'])+
  (flash?'':select('mode','Mode',['Study','Timed exam'])+select('format','Format',['All formats','SBA','EMQ']))+
  select('size',flash?'Cards':'Questions',['10','20','50','100',...(flash?[]:['200']),'All'])+
- '<label class="search">Search<input type="search" data-field="search" placeholder="'+(flash?'Keyword or GDC code':'Keyword or P1 number')+'" value="'+esc(c.search)+'"></label></div>';
+ '<label class="search">Search<input type="search" data-field="search" placeholder="'+(flash?'Keyword, card ID or GDC code':'Keyword or P1 number')+'" value="'+esc(c.search)+'"></label></div>';
  if(!flash&&!extra&&c.book==='All sources'&&c.chapter==='All chapters')html+='<label class="check high"><input data-field="priority" type="checkbox" '+(c.priority?'checked':'')+'>High-yield revision ('+n(members.filter(i=>data[i].focus).length)+')</label>';
  if(!flash&&!extra&&c.book==='All sources'&&c.chapter==='All chapters')html+='<label class="check"><input data-field="added" type="checkbox" '+(c.added?'checked':'')+'>Only new challenge questions ('+n(members.filter(i=>data[i].challenge).length)+')</label>';
  if(!flash)html+='<label class="check" id="recall-control" '+(c.mode==='Timed exam'?'style="display:none"':'')+'><input data-field="recall" type="checkbox" '+(c.recall?'checked':'')+'>Recall first · hide answer options until requested</label>';
@@ -120,7 +120,7 @@ function home(flash){
 }
 function downloads(){
  return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">The UK questions deck includes both smaller sets. High-yield revision covers 100 cases per paper, with a key point for each answer. Anki keeps its own review schedule.</p>'+
- [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=45')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
+ [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=46')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
 }
 // Store answers against the source indices so existing bookmarks and sessions still work.
 const setId=i=>Q[i].theme?Q[i].paper+'|'+(Q[i].theme==='Ecology of dental plaque'?'Explain a caries-related ecological observation':Q[i].theme):String(i);

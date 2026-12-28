@@ -6,6 +6,8 @@ To run the web version locally, serve this folder over HTTP or HTTPS. No build o
 
 ## Study
 
+- In version 4.6 all 2,288 study cards have individual review notes and references. Choose Edited in 4.6 under Reading list in the study deck to practise the 335 revised cards. Search by ID, for example C-2076. The Oxford page links cover 776 main answers and provide background for another 869 cards. The remaining 643 rely on subject references. This was an AI-assisted review without independent clinical sign-off.
+
 - In version 4.5, choose Reviewed in 4.5 under Reading list to practise the 1,756 questions with direct Oxford support that received additional checks. Reviewed in 4.4 selects the remaining 1,975. Choose Edited in 4.5 for 363 revised cases, options and explanations, including linked corrections. Paper and topic filters still apply. The review covered the answer and alternatives for each case. Identical explanations within matching sets were assessed together. Some sources were available as extracts. References support the reasoning and may not establish every detail. The Public Service Ombudsman is listed with its former name. Scoring positions are unchanged.
 
 - Select Oxford pages under Reading list to see questions with specific study references. Clinical Dentistry uses the sixth edition. Applied Dental Sciences page numbers refer to the 676-page file. Integrated Dental Biosciences uses the second edition. The printed page comes first. Textbook chapters offer background. Use current UK clinical guidance when recommendations have changed. No textbook file is included.

@@ -53,7 +53,7 @@ function size(){
  return count==='All'?list.length:Math.min(list.length,Number(count))
 }
 function bookMatch(d,i,c){
- return c.book==='Oxford pages'?!!d.oxford:c.book==='All sources'||c.book==='Handbook additions'&&!!d.book||c.book==='Earlier additions'&&i>=1271&&i<2231||c.book===d.book+' Book'
+ return c.book==='Reviewed sources'?!!d.evidence:c.book==='Edited in 4.4'?!!d.edited44:c.book==='Oxford pages'?!!d.oxford:c.book==='All sources'||c.book==='Handbook additions'&&!!d.book||c.book==='Earlier additions'&&i>=1271&&i<2231||c.book===d.book+' Book'
 }
 function readingLabel(item){return item.reading?'<p class="note reading">Revision topic · '+esc(item.reading)+'</p>':''}
 function filter(){
@@ -87,7 +87,7 @@ function home(flash){
  let html=intro;
  if(!flash&&r&&!r.done)html+='<div class="spread resume"><div><strong>Continue '+(r.timed?'timed exam':'studying')+'</strong><div class="sub">'+r.choice.filter(x=>x>=0).length+' of '+r.ids.length+' answered'+(r.timed?' · Timer running':'')+'</div></div>'+button('Resume','quiz','primary')+'</div>';
  const data=flash?F:Q;
- const editions=['All sources'];if(members.some(i=>data[i].oxford))editions.push('Oxford pages');
+ const editions=['All sources'];if(members.some(i=>data[i].oxford))editions.push('Oxford pages');if(members.some(i=>data[i].evidence))editions.push('Reviewed sources');if(members.some(i=>data[i].edited44))editions.push('Edited in 4.4');
  const added=members.filter(i=>data[i].book);
  if(added.length)editions.push('Handbook additions',...['Pink Book','Blue Book'].filter(b=>added.some(i=>b===data[i].book+' Book')));
  if(!flash&&members.some(i=>i>=1271&&i<2231))editions.push('Earlier additions');
@@ -120,7 +120,7 @@ function home(flash){
 }
 function downloads(){
  return '<section class="box"><h2>Download for Anki</h2><p class="note" style="margin-bottom:14px">The UK questions deck includes both smaller sets. High-yield revision covers 100 cases per paper, with a key point for each answer. Anki keeps its own review schedule.</p>'+
- [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=43')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
+ [['study','Study cards',F.length],['practice','UK questions',bank(false,'Both').length],['priority','High-yield revision',Q.filter(q=>q.focus).length],['latest','New challenges',Q.filter(q=>q.challenge).length]].map(([f,name,count])=>'<div class="download"><div><b>'+name+'</b><p>'+n(count)+' cards</p></div><a class="btn secondary" download="ORE - '+name+'.apkg" href="'+(window.deckURLs?.[f]||f+'.apkg?v=44')+'" aria-label="Download '+name+'">Download</a></div>').join('')+'</section>'
 }
 // Store answers against the source indices so existing bookmarks and sessions still work.
 const setId=i=>Q[i].theme?Q[i].paper+'|'+(Q[i].theme==='Ecology of dental plaque'?'Explain a caries-related ecological observation':Q[i].theme):String(i);
@@ -284,4 +284,11 @@ function navigatorPage(){
 }
 
 
-function handbookNote(q){if(q.review==="external")return '<div class="oxford-note"><strong>Further reading</strong><p>No direct handbook match. Check this answer against a current subject reference.</p></div>';return q.oxford?'<div class="oxford-note"><strong>Handbook reading</strong>'+q.oxford.split("\n").map(v=>'<p>'+esc(v)+'</p>').join("")+'</div>':""}
+function handbookNote(q){
+ let h=q.oxford?'<div class="oxford-note"><strong>Handbook reading</strong>'+q.oxford.split("\n").map(v=>'<p>'+esc(v)+'</p>').join("")+'</div>':'';
+ if(q.evidence){
+  h+='<div class="oxford-note"><strong>Review note · '+(q.review==='external'?'Subject references':'Beyond the handbook')+'</strong><p>'+esc(q.evidence)+'</p></div>';
+  if(q.refURLs?.length)h+='<details class="fold"><summary>Additional references ('+q.refURLs.length+')</summary>'+q.refURLs.map((v,j)=>'<p class="source">'+link(v,q.refTitles[j])+'</p>').join('')+'</details>';
+ }
+ return h;
+}

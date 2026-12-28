@@ -6,6 +6,8 @@ To run the web version locally, serve this folder over HTTP or HTTPS. No build o
 
 ## Study
 
+- In version 4.4 choose Reviewed sources to practise the questions checked against subject references. These include 875 questions without a direct Oxford match and 1,100 with partial support. Choose Edited in 4.4 to practise revised material, including corrections to shared options. Explanations have review notes and links after submission. Several questions in an extended matching set may share sources or alternative explanations. References address the main reasoning. Some journal sources were checked using indexed extracts. No answer positions changed.
+
 - Select Oxford pages under Reading list to see questions with specific study references. Clinical Dentistry uses the sixth edition. Applied Dental Sciences page numbers refer to the 676-page file. Integrated Dental Biosciences uses the second edition. The printed page comes first. Textbook chapters offer background. Use current UK clinical guidance when recommendations have changed. No textbook file is included.
 
 - Select High-yield revision under All sources to practise 100 cases per paper. Each selected case has a teaching point after submission. Priorities reflect the syllabus, public sample themes and clinical decisions. Exam frequency is unknown. Clear the filter before starting a full paper.
@@ -26,6 +28,6 @@ The first 3,531 question positions and the 2,288 study card positions retain the
 
 ## Scope
 
-Papers A and B have 3,464 independent revision questions. The separately labelled 267 supplementary drills are excluded from the UK practice deck. The project is independent of the GDC. Version 4.3 includes individual AI-assisted revisions to all 3,531 existing questions and 100 new questions for each paper. An Oxford page can support the core concept or supply background. Some answers require other evidence. For current practice check the linked professional guidance. Clinical accuracy and difficulty have not been independently validated.
+Papers A and B have 3,464 independent revision questions. The separately labelled 267 supplementary drills are excluded from the UK practice deck. The project is independent of the GDC. Version 4.3 introduced individual AI-assisted revisions to all 3,531 existing questions and 100 new questions for each paper. An Oxford page can support the core concept or supply background. Some answers require other evidence. For current practice check the linked professional guidance. Clinical accuracy and difficulty have not been independently validated.
 
 The supplementary material adapts the MedMCQA training dataset by Pal, Umapathi and Sankarasubbu (2022), Open Life Science AI. It has been filtered, deduplicated, retagged, rewritten and annotated. Source IDs and original keys are retained. Verify non-UK content carefully. See LICENSE.txt and https://huggingface.co/datasets/openlifescienceai/medmcqa.

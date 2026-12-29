@@ -10,11 +10,18 @@
 <link rel="stylesheet" href="app.css?v=491">
 <script defer src="app.js?v=491"></script>
 <script defer src="actions.js?v=491"></script>
+<style>
+header nav .five{display:flex;align-items:center;gap:6px;background:#ffc393;color:#122f38;font-weight:800;border:1px solid #f3ab70}
+header nav .five:hover,header nav .five:focus-visible{background:#ffad6e;color:#132c35}
+@media(max-width:850px){header .rail{gap:10px}header nav{gap:3px}header nav a{padding:0 5px}}
+@media(max-width:680px){header .rail nav{display:grid;grid-template-columns:1fr 1fr .8fr 1.2fr 1.2fr;gap:3px}header nav a{font-size:clamp(12px,3.35vw,15px);padding:0;min-width:0;white-space:normal;text-align:center;line-height:1.1}header nav .five{gap:3px}}
+@media(max-width:410px){header nav .five svg{display:none}}
+</style>
 </head>
 <body>
 <header><div class="rail">
 <a class="brand" href="#practice"><img src="mark.svg" width="36" height="36" alt="">ORE <span>Part 1</span></a>
-<nav aria-label="Study areas"><a href="#practice">Practice</a><a href="#updated">Updated</a><a href="#cards">Anki cards</a><a href="#resources">Resources</a></nav>
+<nav aria-label="Study areas"><a href="#practice">Practice</a><a href="#updated">Updated</a><a class="five" aria-label="ORE 5.0" href="5.0/index.html"><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8 2Q9 9 16 10Q9 11 8 18Q7 11 0 10Q7 9 8 2M16 0Q16 4 20 4Q16 4 16 8Q16 4 12 4Q16 4 16 0"/></svg>5.0</a><a href="#cards">Anki cards</a><a href="#resources">Resources</a></nav>
 <span class="local"><i></i> Saved on this device</span>
 </div></header>
 <div role="alert" id="alert"></div>
